@@ -19,11 +19,13 @@ jobs:
         id: version
         run: python3 .github/scripts/bump_android_version.py app/version.properties "$(git log -1 --format=%s)"
 
-      # Install Temurin JDK 17 for the Android build.
+      # Keep JDK 17 available for compilation and run Gradle and Paparazzi on JDK 21.
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: |
+            17
+            21
 
       # Restore Gradle caches and allow this run to save updated cache entries.
       - uses: gradle/actions/setup-gradle@v6
