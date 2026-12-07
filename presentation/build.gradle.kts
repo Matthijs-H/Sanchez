@@ -1,9 +1,9 @@
+import com.android.build.api.variant.HostTestBuilder
 import org.gradle.api.tasks.testing.Test
 
 plugins {
     alias(libs.plugins.paparazzi)
     id("com.android.library")
-    id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.serialization")
     id("org.jetbrains.kotlin.plugin.compose")
     id("com.google.devtools.ksp")
@@ -11,7 +11,11 @@ plugins {
 
 android {
     namespace = "com.hilgers.presentation"
-    compileSdk = 36
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         minSdk = 31
@@ -27,11 +31,14 @@ android {
     }
 }
 
+androidComponents {
+    beforeVariants(selector().withBuildType("release")) { variant ->
+        variant.hostTests.getValue(HostTestBuilder.UNIT_TEST_TYPE).enable = true
+    }
+}
+
 kotlin {
     jvmToolchain(17)
-    compilerOptions {
-        freeCompilerArgs.add("-XXLanguage:+ExplicitBackingFields")
-    }
 }
 
 dependencies {
@@ -54,7 +61,11 @@ dependencies {
 val unitTestsOnly = providers.gradleProperty("unitTestsOnly").orNull == "true"
 
 tasks.withType<Test>().configureEach {
+    javaLauncher.set(javaToolchains.launcherFor {
+        languageVersion.set(JavaLanguageVersion.of(21))
+    })
     if (unitTestsOnly) {
         exclude("**/*SnapshotTest.class", "**/*SnapshotTest\$*.class")
+        failOnNoDiscoveredTests.set(false)
     }
 }

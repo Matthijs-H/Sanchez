@@ -2,7 +2,6 @@ import java.util.Properties
 
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
@@ -13,7 +12,11 @@ val appVersion = Properties().apply {
 
 android {
     namespace = "com.hilgers"
-    compileSdk = 36
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         minSdk = 31
@@ -35,10 +38,6 @@ android {
 
 kotlin {
     jvmToolchain(17)
-    compilerOptions {
-        // Presentation uses explicit backing fields with Kotlin 2.1.
-        freeCompilerArgs.add("-XXLanguage:+ExplicitBackingFields")
-    }
 }
 
 dependencies {

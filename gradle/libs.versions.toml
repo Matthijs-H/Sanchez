@@ -1,18 +1,21 @@
 [versions]
+apollo = "5.2.0"
 junit = "4.13.2"
-mockk = "1.13.16"
+mockk = "1.14.13"
 easy-random = "5.0.0"
-paparazzi = "2.0.0-alpha02"
-lifecycle = "2.10.0"
-navigation3 = "1.0.1"
-kotlinx-serialization = "1.8.1"
-coroutines = "1.9.0"
-koin = "4.0.4"
-koin-annotations = "2.0.0"
-activity-compose = "1.9.2"
-compose-bom = "2025.08.00"
+paparazzi = "2.0.0-alpha05.1"
+lifecycle = "2.11.1"
+navigation3 = "1.2.2"
+kotlinx-serialization = "1.13.0"
+coroutines = "1.11.0"
+koin = "4.2.2"
+# The KSP processor and its annotations use their own release line.
+koin-annotations = "2.3.1"
+activity-compose = "1.13.0"
+compose-bom = "2026.12.00"
 
 [libraries]
+apollo-runtime = { module = "com.apollographql.apollo:apollo-runtime", version.ref = "apollo" }
 androidx-navigation3-runtime = { module = "androidx.navigation3:navigation3-runtime", version.ref = "navigation3" }
 androidx-navigation3-ui = { module = "androidx.navigation3:navigation3-ui", version.ref = "navigation3" }
 androidx-lifecycle-viewmodel-navigation3 = { module = "androidx.lifecycle:lifecycle-viewmodel-navigation3", version.ref = "lifecycle" }
@@ -34,4 +37,5 @@ koin-annotations = { module = "io.insert-koin:koin-annotations", version.ref = "
 koin-ksp-compiler = { module = "io.insert-koin:koin-ksp-compiler", version.ref = "koin-annotations" }
 
 [plugins]
+apollo = { id = "com.apollographql.apollo", version.ref = "apollo" }
 paparazzi = { id = "app.cash.paparazzi", version.ref = "paparazzi" }
