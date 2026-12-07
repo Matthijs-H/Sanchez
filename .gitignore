@@ -1,0 +1,11 @@
+# Project exclude paths
+/.gradle/
+/app/build/
+/build/
+/data/build/
+/designsystem/build/
+/domain/build/
+/domain/build/classes/kotlin/main/
+/domain/build/classes/kotlin/test/
+/presentation/build/
+/.idea/

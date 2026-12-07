@@ -1,0 +1,10 @@
+<resources>
+    <string name="home_greeting">Hello %1$s</string>
+    <string name="home_loading_title">Loading</string>
+    <string name="home_loading_text">Preparing the home screen.</string>
+    <string name="home_error_title">Couldn’t load Home</string>
+    <string name="home_error_text">The home screen couldn’t be loaded.</string>
+    <string name="generic_error_title">Oops!</string>
+    <string name="generic_error_text">Something went wrong</string>
+    <string name="nav_home">Home</string>
+</resources>

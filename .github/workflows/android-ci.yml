@@ -1,0 +1,83 @@
+name: Android CI
+
+on:
+  push:
+    branches: [master]
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+
+    steps:
+      - uses: actions/checkout@v6
+
+      # Read the commit subject. A release prefix bumps app/version.properties and exposes the new version to later steps.
+      - name: Prepare app version
+        id: version
+        run: python3 .github/scripts/bump_android_version.py app/version.properties "$(git log -1 --format=%s)"
+
+      # Install Temurin JDK 17 for the Android build.
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      # Restore Gradle caches and allow this run to save updated cache entries.
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: false
+
+      # Run the Gradle unit tests while skipping Paparazzi snapshot tests.
+      - name: Run unit tests
+        run: bash ./gradlew test -PunitTestsOnly=true
+
+      # Compare debug and release renders against the reference images for designsystem and presentation.
+      - name: Verify Paparazzi snapshots
+        run: >
+          bash ./gradlew
+          :designsystem:verifyPaparazziDebug
+          :designsystem:verifyPaparazziRelease
+          :presentation:verifyPaparazziDebug
+          :presentation:verifyPaparazziRelease
+
+      # Assemble the debug and release APKs with the version prepared earlier.
+      - name: Build APKs
+        run: bash ./gradlew :app:assembleDebug :app:assembleRelease
+
+      # On a release, push the version bump if master still points to this commit.
+      # On a retry, accept an identical version commit. Fail if master has otherwise advanced.
+      - name: Commit app version
+        if: steps.version.outputs.release == 'true'
+        env:
+          APP_VERSION: ${{ steps.version.outputs.version }}
+          VERSION_CODE: ${{ steps.version.outputs.version_code }}
+        run: |
+          git fetch --depth=2 origin master
+          master_sha=$(git rev-parse FETCH_HEAD)
+          if [[ "$master_sha" == "$GITHUB_SHA" ]]; then
+            git add app/version.properties
+            git -c user.name='github-actions[bot]' \
+                -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+                commit -m "chore: bump Android version to $APP_VERSION ($VERSION_CODE)"
+            git push origin HEAD:refs/heads/master
+          elif [[ "$(git rev-parse "${master_sha}^")" == "$GITHUB_SHA" ]] \
+            && [[ "$(git diff --name-only "$GITHUB_SHA" "$master_sha")" == app/version.properties ]] \
+            && git show "$master_sha:app/version.properties" | diff - app/version.properties; then
+            echo "Version already committed by an earlier attempt."
+          else
+            echo "::error::master has advanced. Apply the release prefix to a new commit at the tip of master."
+            exit 1
+          fi
+
+      # On a release, upload the APKs under a versioned artifact name and fail if no APKs were found.
+      - name: Upload APKs
+        if: steps.version.outputs.release == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-apks-${{ steps.version.outputs.version }}-${{ steps.version.outputs.version_code }}
+          overwrite: true
+          path: app/build/outputs/apk/**/*.apk
+          if-no-files-found: error

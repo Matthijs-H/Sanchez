@@ -1,0 +1,18 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Paparazzi - Check All" type="GradleRunConfiguration" factoryName="Gradle">
+    <ExternalSystemSettings>
+      <option name="externalProjectPath" value="$PROJECT_DIR$" />
+      <option name="externalSystemIdString" value="GRADLE" />
+      <option name="scriptParameters" value="" />
+      <option name="taskNames">
+        <list>
+          <option value=":presentation:verifyPaparazziDebug" />
+          <option value=":designsystem:verifyPaparazziDebug" />
+          <option value=":presentation:verifyPaparazziRelease" />
+          <option value=":designsystem:verifyPaparazziRelease" />
+        </list>
+      </option>
+    </ExternalSystemSettings>
+    <method v="2" />
+  </configuration>
+</component>
