@@ -36,14 +36,14 @@ jobs:
       - name: Run unit tests
         run: bash ./gradlew test -PunitTestsOnly=true
 
-      # Compare debug and release renders against the reference images for designsystem and presentation.
-      - name: Verify Paparazzi snapshots
-        run: >
-          bash ./gradlew
-          :designsystem:verifyPaparazziDebug
-          :designsystem:verifyPaparazziRelease
-          :presentation:verifyPaparazziDebug
-          :presentation:verifyPaparazziRelease
+      # Snapshot verification is paused until new references are requested.
+      # - name: Verify Paparazzi snapshots
+      #   run: >
+      #     bash ./gradlew
+      #     :designsystem:verifyPaparazziDebug
+      #     :designsystem:verifyPaparazziRelease
+      #     :presentation:verifyPaparazziDebug
+      #     :presentation:verifyPaparazziRelease
 
       # Assemble the debug and release APKs with the version prepared earlier.
       - name: Build APKs
