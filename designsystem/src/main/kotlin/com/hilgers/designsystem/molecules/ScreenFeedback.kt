@@ -36,6 +36,7 @@ data class RetryableErrorStateUiModel(
     val body: String,
     val retryLabel: String,
     val onRetry: () -> Unit,
+    val retryBackgroundImageUrl: String? = null,
 )
 
 @Composable
@@ -44,7 +45,13 @@ fun RetryableErrorState(
     modifier: Modifier = Modifier,
 ) = with(uiModel) {
     FeedbackMessage(title = title, body = body, modifier = modifier) {
-        PrimaryButton(uiModel = PrimaryButtonUiModel(text = retryLabel, onClick = onRetry))
+        PrimaryButton(
+            uiModel = PrimaryButtonUiModel(
+                text = retryLabel,
+                onClick = onRetry,
+                backgroundImageUrl = retryBackgroundImageUrl,
+            ),
+        )
     }
 }
 

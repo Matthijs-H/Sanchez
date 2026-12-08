@@ -43,8 +43,10 @@ dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.preview)
+    implementation(libs.coil.compose)
     debugImplementation(libs.androidx.compose.tooling)
     testImplementation(libs.junit)
+    testImplementation(libs.coil.test)
 }
 
 val unitTestsOnly = providers.gradleProperty("unitTestsOnly").orNull == "true"

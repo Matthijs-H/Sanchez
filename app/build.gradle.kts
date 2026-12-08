@@ -46,4 +46,5 @@ dependencies {
     implementation(project(":presentation"))
     implementation(libs.androidx.activity.compose)
     implementation(libs.koin.android)
+    runtimeOnly(libs.coil.network.okhttp)
 }

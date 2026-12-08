@@ -1,0 +1,10 @@
+query GetEpisodes {
+  episodes {
+    results {
+      id
+      name
+      airDate: air_date
+      episode
+    }
+  }
+}

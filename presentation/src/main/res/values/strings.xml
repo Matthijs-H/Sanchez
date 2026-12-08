@@ -1,10 +1,12 @@
 <resources>
-    <string name="home_greeting">Hello %1$s</string>
-    <string name="home_loading_title">Loading</string>
-    <string name="home_loading_text">Preparing the home screen.</string>
-    <string name="home_error_title">Couldn’t load Home</string>
-    <string name="home_error_text">The home screen couldn’t be loaded.</string>
+    <string name="home_episodes_title">Episodes</string>
+    <string name="home_episodes_loading">Loading episodes</string>
+    <string name="home_episodes_empty_title">No episodes</string>
+    <string name="home_episodes_empty_text">Episodes will appear here when available.</string>
+    <string name="home_episodes_error_title">Couldn’t load episodes</string>
+    <string name="home_episodes_error_text">Check your connection and try again.</string>
+    <string name="home_episodes_retry">Try again</string>
+    <string name="home_episodes_unknown_date">Air date unavailable</string>
     <string name="generic_error_title">Oops!</string>
     <string name="generic_error_text">Something went wrong</string>
-    <string name="nav_home">Home</string>
 </resources>

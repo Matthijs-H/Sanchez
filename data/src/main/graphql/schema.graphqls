@@ -56,7 +56,7 @@ type Character {
   """
   The id of the character.
   """
-  id: ID
+  id: ID!
 
   """
   The name of the character.
@@ -120,7 +120,7 @@ type Location {
   """
   The id of the location.
   """
-  id: ID
+  id: ID!
 
   """
   The name of the location.
@@ -153,22 +153,22 @@ type Episode {
   """
   The id of the episode.
   """
-  id: ID
+  id: ID!
 
   """
   The name of the episode.
   """
-  name: String
+  name: String!
 
   """
   The air date of the episode.
   """
-  air_date: String
+  air_date: String!
 
   """
   The code of the episode.
   """
-  episode: String
+  episode: String!
 
   """
   List of characters who have been seen in the episode.
