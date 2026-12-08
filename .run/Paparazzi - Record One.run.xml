@@ -8,7 +8,7 @@
         <list>
           <option value=":presentation:recordPaparazziDebug" />
           <option value="--tests" />
-          <option value="com.hilgers.presentation.home.HomeScreenSnapshotTest.debugGreeting" />
+          <option value="com.hilgers.presentation.episodelist.EpisodeListScreenSnapshotTest.episodeList" />
         </list>
       </option>
     </ExternalSystemSettings>

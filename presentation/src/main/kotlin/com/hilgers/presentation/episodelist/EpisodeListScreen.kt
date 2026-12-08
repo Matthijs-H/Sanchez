@@ -1,4 +1,4 @@
-package com.hilgers.presentation.home
+package com.hilgers.presentation.episodelist
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -35,48 +35,50 @@ import com.hilgers.designsystem.theme.Spacing
 import com.hilgers.presentation.R
 import com.hilgers.presentation.base.StatefulScreen
 import com.hilgers.presentation.navigation.NavigationEntryScope
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import org.koin.androidx.compose.koinViewModel
 
 private const val RETRY_BACKGROUND_URL = "https://rickandmortyapi.com/api/character/avatar/1.jpeg"
 
 @Serializable
-internal data object HomeRoute : NavKey
+@SerialName("com.hilgers.presentation.home.HomeRoute")
+internal data object EpisodeListRoute : NavKey
 
-internal fun NavigationEntryScope.homeEntry(entries: EntryProviderScope<NavKey>) {
-    entries.entry<HomeRoute> { HomeScreen() }
+internal fun NavigationEntryScope.episodeListEntry(entries: EntryProviderScope<NavKey>) {
+    entries.entry<EpisodeListRoute> { EpisodeListScreen() }
 }
 
 @Composable
-fun HomeScreen(viewModel: HomeViewModel = koinViewModel()) {
+fun EpisodeListScreen(viewModel: EpisodeListViewModel = koinViewModel()) {
     AppScaffold(
         uiModel = AppScaffoldUiModel(
             topBar = {
                 AppTopBar(
                     uiModel = AppTopBarUiModel(
-                        title = stringResource(R.string.home_episodes_title),
+                        title = stringResource(R.string.episode_list_title),
                     ),
                 )
             },
             content = {
                 StatefulScreen(
-                    uiModelHolder = viewModel.refreshableUiModelHolder,
-                    loading = { HomeLoading() },
-                    error = { HomeError(it, onRetry = viewModel::retryLoad) },
-                ) { HomeContent(it) }
+                    uiModelHolder = viewModel.uiModelHolder,
+                    loading = { EpisodeListLoading() },
+                    error = { EpisodeListError(it, onRetry = viewModel::retryLoad) },
+                ) { EpisodeListContent(it) }
             },
         ),
     )
 }
 
 @Composable
-internal fun HomeContent(model: HomeContentUiModel) {
+internal fun EpisodeListContent(model: EpisodeListContentUiModel) {
     if (model.episodes.isEmpty()) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             EmptyState(
                 uiModel = EmptyStateUiModel(
-                    title = stringResource(R.string.home_episodes_empty_title),
-                    body = stringResource(R.string.home_episodes_empty_text),
+                    title = stringResource(R.string.episode_list_empty_title),
+                    body = stringResource(R.string.episode_list_empty_text),
                 ),
             )
         }
@@ -92,7 +94,7 @@ internal fun HomeContent(model: HomeContentUiModel) {
             DetailCard(
                 uiModel = DetailCardUiModel(
                     title = episode.name,
-                    subtitle = episode.airDate ?: stringResource(R.string.home_episodes_unknown_date),
+                    subtitle = episode.airDate ?: stringResource(R.string.episode_list_unknown_date),
                     footerLabel = episode.code,
                 ),
             )
@@ -101,23 +103,23 @@ internal fun HomeContent(model: HomeContentUiModel) {
 }
 
 @Composable
-internal fun HomeLoading() {
+internal fun EpisodeListLoading() {
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        EpisodeLoading(stringResource(R.string.home_episodes_loading))
+        EpisodeLoading(stringResource(R.string.episode_list_loading))
     }
 }
 
 @Composable
-internal fun HomeError(error: HomeErrorUiModel, onRetry: () -> Unit) {
+internal fun EpisodeListError(error: EpisodeListErrorUiModel, onRetry: () -> Unit) {
     val title = when (error) {
-        HomeErrorUiModel.EpisodesLoadFailed -> stringResource(R.string.home_episodes_error_title)
+        EpisodeListErrorUiModel.EpisodesLoadFailed -> stringResource(R.string.episode_list_error_title)
     }
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         RetryableErrorState(
             uiModel = RetryableErrorStateUiModel(
                 title = title,
-                body = stringResource(R.string.home_episodes_error_text),
-                retryLabel = stringResource(R.string.home_episodes_retry),
+                body = stringResource(R.string.episode_list_error_text),
+                retryLabel = stringResource(R.string.episode_list_retry),
                 onRetry = onRetry,
                 retryBackgroundImageUrl = RETRY_BACKGROUND_URL,
             ),

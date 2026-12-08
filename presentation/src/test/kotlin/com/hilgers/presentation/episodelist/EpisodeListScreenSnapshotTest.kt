@@ -1,4 +1,4 @@
-package com.hilgers.presentation.home
+package com.hilgers.presentation.episodelist
 
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
@@ -8,36 +8,36 @@ import com.hilgers.presentation.base.UiState
 import org.junit.Rule
 import org.junit.Test
 
-class HomeScreenSnapshotTest {
+class EpisodeListScreenSnapshotTest {
     @get:Rule
     val paparazzi = Paparazzi(deviceConfig = DeviceConfig.PIXEL_5)
 
     @Test
     fun episodeList() = snapshot(
         UiState.Content(
-            HomeContentUiModel(
+            EpisodeListContentUiModel(
                 episodes = listOf(EpisodeUiModel("1", "Pilot", "02/12/2013", "S01E01")),
             ),
         ),
     )
 
     @Test
-    fun emptyEpisodes() = snapshot(UiState.Content(HomeContentUiModel(episodes = emptyList())))
+    fun emptyEpisodes() = snapshot(UiState.Content(EpisodeListContentUiModel(episodes = emptyList())))
 
     @Test
     fun loading() = snapshot(UiState.Loading)
 
     @Test
-    fun error() = snapshot(UiState.Error(HomeErrorUiModel.EpisodesLoadFailed))
+    fun error() = snapshot(UiState.Error(EpisodeListErrorUiModel.EpisodesLoadFailed))
 
-    private fun snapshot(state: UiState<HomeContentUiModel, HomeErrorUiModel>) {
+    private fun snapshot(state: UiState<EpisodeListContentUiModel, EpisodeListErrorUiModel>) {
         paparazzi.snapshot {
             AppTheme(darkTheme = false) {
                 StateAsScreen(
                     state = state,
-                    loading = { HomeLoading() },
-                    error = { HomeError(it, onRetry = {}) },
-                ) { HomeContent(it) }
+                    loading = { EpisodeListLoading() },
+                    error = { EpisodeListError(it, onRetry = {}) },
+                ) { EpisodeListContent(it) }
             }
         }
     }

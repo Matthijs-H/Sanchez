@@ -1,5 +1,11 @@
 package com.hilgers.domain.episode
 
+import kotlinx.coroutines.flow.Flow
+
 interface EpisodeRepository {
-    suspend fun getEpisodes(): List<Episode>
+    fun watchEpisodes(): Flow<List<Episode>>
+
+    suspend fun loadEpisodes()
+
+    suspend fun clearEpisodes()
 }

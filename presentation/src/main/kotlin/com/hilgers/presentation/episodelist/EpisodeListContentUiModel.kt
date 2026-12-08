@@ -1,8 +1,8 @@
-package com.hilgers.presentation.home
+package com.hilgers.presentation.episodelist
 
 import com.hilgers.presentation.base.ScreenContentUiModel
 
-data class HomeContentUiModel(
+data class EpisodeListContentUiModel(
     val episodes: List<EpisodeUiModel>,
 ) : ScreenContentUiModel
 

@@ -1,5 +1,6 @@
 [versions]
 apollo = "5.2.0"
+apollo-cache = "1.0.9"
 coil = "3.6.3"
 junit = "4.13.2"
 mockk = "1.14.13"
@@ -17,6 +18,7 @@ compose-bom = "2026.12.00"
 
 [libraries]
 apollo-runtime = { module = "com.apollographql.apollo:apollo-runtime", version.ref = "apollo" }
+apollo-normalized-cache-sqlite = { module = "com.apollographql.cache:normalized-cache-sqlite", version.ref = "apollo-cache" }
 coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
 coil-network-okhttp = { module = "io.coil-kt.coil3:coil-network-okhttp", version.ref = "coil" }
 androidx-navigation3-runtime = { module = "androidx.navigation3:navigation3-runtime", version.ref = "navigation3" }

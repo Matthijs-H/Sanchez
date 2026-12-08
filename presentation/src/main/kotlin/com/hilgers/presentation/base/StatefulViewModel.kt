@@ -1,33 +1,31 @@
 package com.hilgers.presentation.base
 
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
 
-abstract class StatefulViewModel<Content : ScreenContentUiModel, Failure : ScreenErrorUiModel> :
-    BaseViewModel<UiState<Content, Failure>>() {
-    val refreshableUiModelHolder by lazy {
-        RefreshableUIModelHolder(
+abstract class StatefulViewModel<Content : ScreenContentUiModel, Error : ScreenErrorUiModel> :
+    BaseViewModel<UiState<Content, Error>>() {
+    protected val loading = MutableStateFlow(true)
+    private val flowUiModelHolder by lazy {
+        FlowUIModelHolder(
             initialState = getInitialUiModel(),
             scope = viewModelScope,
-        ) { forceRefresh ->
-            try {
-                UiState.Content(getRefreshData(forceRefresh))
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (exception: Exception) {
-                UiState.Error(getRefreshError(exception))
-            }
-        }
+            sources = getSources() + (loading toUiModelFlowSource { isLoading, state -> if (isLoading) UiState.Loading else state }),
+            forceRefresh = ::refreshData,
+        )
     }
 
-    override fun createUiModelHolder() = refreshableUiModelHolder
+    abstract fun getSources(): Array<UiModelFlowSource<*, UiState<Content, Error>>>
 
-    protected override fun getInitialUiModel(): UiState<Content, Failure> = UiState.Loading
+    override fun createUiModelHolder() = flowUiModelHolder
 
-    protected fun updateUiModel(state: UiState<Content, Failure>) =
-        refreshableUiModelHolder.setState(state)
+    override fun getInitialUiModel(): UiState<Content, Error> = UiState.Loading
 
-    protected abstract suspend fun getRefreshData(forceRefresh: Boolean): Content
+    protected fun forceRefresh() {
+        flowUiModelHolder.refresh(forceRefresh = true)
+    }
 
-    protected abstract fun getRefreshError(exception: Exception): Failure
+    abstract suspend fun clearData()
+
+    protected abstract suspend fun refreshData()
 }

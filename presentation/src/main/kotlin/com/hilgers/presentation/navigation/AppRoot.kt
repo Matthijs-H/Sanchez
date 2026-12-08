@@ -9,15 +9,15 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.hilgers.designsystem.theme.AppTheme
-import com.hilgers.presentation.home.HomeRoute
-import com.hilgers.presentation.home.homeEntry
+import com.hilgers.presentation.episodelist.EpisodeListRoute
+import com.hilgers.presentation.episodelist.episodeListEntry
 
 @Composable
 fun AppRoot() {
-    val backStack = rememberNavBackStack(HomeRoute)
+    val backStack = rememberNavBackStack(EpisodeListRoute)
     val navigation = NavigationEntryScope(backStack)
     val provider = entryProvider {
-        navigation.homeEntry(this)
+        navigation.episodeListEntry(this)
     }
 
     val entries = rememberDecoratedNavEntries(

@@ -12,8 +12,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hilgers.designsystem.atoms.BodyText
 import com.hilgers.designsystem.atoms.BodyTextUiModel
@@ -24,14 +22,11 @@ import com.hilgers.presentation.R
 
 @Composable
 fun <Content : ScreenContentUiModel, Failure : ScreenErrorUiModel> StatefulScreen(
-    uiModelHolder: RefreshableUIModelHolder<UiState<Content, Failure>>,
+    uiModelHolder: UiModelHolder<UiState<Content, Failure>>,
     loading: @Composable () -> Unit = { LoadingState() },
     error: @Composable (Failure) -> Unit = { ErrorState() },
     content: @Composable (Content) -> Unit,
 ) {
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-        uiModelHolder.refresh(forceRefresh = false)
-    }
     val state by uiModelHolder.state.collectAsStateWithLifecycle()
     StateAsScreen(state = state, loading = loading, error = error, content = content)
 }
