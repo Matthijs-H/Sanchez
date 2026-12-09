@@ -8,8 +8,8 @@ import com.hilgers.domain.episode.LoadEpisodesUseCase
 import com.hilgers.domain.episode.LoadFirstEpisodesIfMissingUseCase
 import com.hilgers.domain.episode.RefreshEpisodesUseCase
 import com.hilgers.domain.pagination.Page
-import com.hilgers.presentation.base.LoadOperation
-import com.hilgers.presentation.base.LoadingOperations
+import com.hilgers.presentation.base.LoadOperationFailure
+import com.hilgers.presentation.base.LoadingOperation
 import com.hilgers.presentation.base.StatefulViewModel
 import com.hilgers.presentation.base.UiState
 import java.time.format.DateTimeFormatter
@@ -35,7 +35,6 @@ class EpisodeListViewModel(
     private val clearEpisodesUseCase: ClearEpisodesUseCase,
     private val refreshEpisodesUseCase: RefreshEpisodesUseCase,
 ) : StatefulViewModel<EpisodeListContentUiModel, EpisodeListErrorUiModel>() {
-    private val loadOperation = LoadOperation(viewModelScope)
     private val error = MutableStateFlow<EpisodeListErrorUiModel?>(null)
     private val refreshFailed = MutableStateFlow(false)
     private val episodeUiModels = getEpisodesUseCase()
@@ -58,7 +57,7 @@ class EpisodeListViewModel(
         episodeUiModels,
         error,
         refreshFailed,
-        loadOperation.state,
+        loadingOperation,
         ::buildScreenState,
     ).stateIn(viewModelScope, SharingStarted.Lazily, UiState.Loading)
 
@@ -66,15 +65,15 @@ class EpisodeListViewModel(
         content: EpisodeListContentUiModel?,
         error: EpisodeListErrorUiModel?,
         refreshFailed: Boolean,
-        operation: LoadingOperations?,
+        operation: LoadingOperation?,
     ): UiState<EpisodeListContentUiModel, EpisodeListErrorUiModel> = when {
-        operation == LoadingOperations.Retrying -> UiState.Loading
+        operation == LoadingOperation.Retrying -> UiState.Loading
         error != null -> UiState.Error(error)
         content == null -> UiState.Loading
         else -> UiState.Content(
             content.copy(
-                isLoadingMore = operation == LoadingOperations.LoadingMore,
-                isRefreshing = operation == LoadingOperations.Refreshing,
+                isLoadingMore = operation == LoadingOperation.LoadingMore,
+                isRefreshing = operation == LoadingOperation.Refreshing,
                 refreshFailed = refreshFailed,
             ),
         )
@@ -83,19 +82,13 @@ class EpisodeListViewModel(
     override suspend fun clearData() = clearEpisodesUseCase()
 
     fun loadMore() {
-        loadOperation.launch(LoadingOperations.LoadingMore, ::loadPage)
+        launchLoad(LoadingOperation.LoadingMore, ::onLoadFailure, ::loadPage)
     }
 
     fun refresh() {
-        loadOperation.launch(LoadingOperations.Refreshing) {
+        launchLoad(LoadingOperation.Refreshing, ::onLoadFailure) {
             refreshFailed.value = false
-            try {
-                refreshEpisodesUseCase()
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (_: Exception) {
-                refreshFailed.value = true
-            }
+            refreshEpisodesUseCase()
         }
     }
 
@@ -104,12 +97,14 @@ class EpisodeListViewModel(
     }
 
     private suspend fun loadPage() {
-        try {
-            loadEpisodesUseCase().collect()
-            error.compareAndSet(EpisodeListErrorUiModel.EpisodesLoadFailed, null)
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (_: Exception) {
+        loadEpisodesUseCase().collect()
+        error.compareAndSet(EpisodeListErrorUiModel.EpisodesLoadFailed, null)
+    }
+
+    private fun onLoadFailure(failure: LoadOperationFailure) {
+        if (failure.operation == LoadingOperation.Refreshing) {
+            refreshFailed.value = true
+        } else {
             error.update { current ->
                 if (current == EpisodeListErrorUiModel.WatchFailed) current
                 else EpisodeListErrorUiModel.EpisodesLoadFailed
@@ -118,13 +113,13 @@ class EpisodeListViewModel(
     }
 
     fun retryLoad() {
-        if (loadOperation.state.value != null) return
+        if (loadingOperation.value != null) return
         when (error.value) {
             EpisodeListErrorUiModel.WatchFailed -> {
                 error.compareAndSet(EpisodeListErrorUiModel.WatchFailed, null)
             }
             EpisodeListErrorUiModel.EpisodesLoadFailed -> {
-                loadOperation.launch(LoadingOperations.Retrying, ::loadPage)
+                launchLoad(LoadingOperation.Retrying, ::onLoadFailure, ::loadPage)
             }
             null -> Unit
         }
