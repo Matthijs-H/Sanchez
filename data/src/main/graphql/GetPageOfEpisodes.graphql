@@ -1,0 +1,19 @@
+query GetPageOfEpisodes($page: Int!) {
+  episodes(page: $page) {
+    info {
+      count
+      pages
+      next
+      prev
+    }
+    results {
+      id
+      name
+      airDate: air_date
+      episode
+      characters {
+        id
+      }
+    }
+  }
+}

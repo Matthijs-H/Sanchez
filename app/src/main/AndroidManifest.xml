@@ -3,6 +3,7 @@
 
     <application
         android:name=".BaseApplication"
+        android:icon="@mipmap/ic_portal_database_vector"
         android:label="@string/app_name"
         android:theme="@android:style/Theme.Material.NoActionBar">
         <activity android:name=".MainActivity" android:exported="true">

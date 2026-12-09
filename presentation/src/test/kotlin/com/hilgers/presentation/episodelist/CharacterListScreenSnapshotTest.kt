@@ -8,7 +8,7 @@ import com.hilgers.presentation.base.UiState
 import org.junit.Rule
 import org.junit.Test
 
-class EpisodeListScreenSnapshotTest {
+class CharacterListScreenSnapshotTest {
     @get:Rule
     val paparazzi = Paparazzi(deviceConfig = DeviceConfig.PIXEL_5)
 
@@ -16,7 +16,7 @@ class EpisodeListScreenSnapshotTest {
     fun episodeList() = snapshot(
         UiState.Content(
             EpisodeListContentUiModel(
-                episodes = listOf(EpisodeUiModel("1", "Pilot", "02/12/2013", "S01E01")),
+                episodes = listOf(EpisodeUiModel("1", "Pilot", "02/12/2013", "S01E01", listOf("101"))),
             ),
         ),
     )

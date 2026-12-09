@@ -5,60 +5,128 @@ import com.hilgers.domain.episode.ClearEpisodesUseCase
 import com.hilgers.domain.episode.Episode
 import com.hilgers.domain.episode.GetEpisodesUseCase
 import com.hilgers.domain.episode.LoadEpisodesUseCase
+import com.hilgers.domain.episode.LoadFirstEpisodesIfMissingUseCase
+import com.hilgers.domain.episode.RefreshEpisodesUseCase
+import com.hilgers.domain.pagination.Page
+import com.hilgers.presentation.base.LoadOperation
+import com.hilgers.presentation.base.LoadingOperations
 import com.hilgers.presentation.base.StatefulViewModel
-import com.hilgers.presentation.base.UiModelFlowSource
 import com.hilgers.presentation.base.UiState
-import com.hilgers.presentation.base.toUiModelFlowSource
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.retryWhen
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import org.koin.android.annotation.KoinViewModel
 
 @KoinViewModel
 class EpisodeListViewModel(
     private val getEpisodesUseCase: GetEpisodesUseCase,
     private val loadEpisodesUseCase: LoadEpisodesUseCase,
+    private val loadFirstEpisodesIfMissingUseCase: LoadFirstEpisodesIfMissingUseCase,
     private val clearEpisodesUseCase: ClearEpisodesUseCase,
+    private val refreshEpisodesUseCase: RefreshEpisodesUseCase,
 ) : StatefulViewModel<EpisodeListContentUiModel, EpisodeListErrorUiModel>() {
-    private val loadError = MutableStateFlow<EpisodeListErrorUiModel?>(null)
-
-    init {
-        viewModelScope.launch { refreshData() }
-    }
-
-    override fun getSources(): Array<UiModelFlowSource<*, UiState<EpisodeListContentUiModel, EpisodeListErrorUiModel>>> {
-        val states = combine(getEpisodesUseCase(), loadError) { episodes, error ->
-            if (error == null) {
-                UiState.Content(EpisodeListContentUiModel(episodes.map(::toUiModel)))
-            } else {
-                UiState.Error(error)
-            }
+    private val loadOperation = LoadOperation(viewModelScope)
+    private val error = MutableStateFlow<EpisodeListErrorUiModel?>(null)
+    private val refreshFailed = MutableStateFlow(false)
+    private val episodeUiModels = getEpisodesUseCase()
+        .onStart { loadFirstEpisodesIfMissingUseCase() }
+        .map<Page<Episode>, EpisodeListContentUiModel?> { page ->
+            EpisodeListContentUiModel(
+                episodes = page.items.map(::toUiModel),
+                hasMore = page.info.hasMore,
+            )
         }
-        return arrayOf(states toUiModelFlowSource { state, _ -> state })
+        .retryWhen { cause, _ ->
+            if (cause is CancellationException) throw cause
+            error.value = EpisodeListErrorUiModel.WatchFailed
+            emit(null)
+            error.first { it != EpisodeListErrorUiModel.WatchFailed }
+            true
+        }
+
+    override val screenState = combine(
+        episodeUiModels,
+        error,
+        refreshFailed,
+        loadOperation.state,
+        ::buildScreenState,
+    ).stateIn(viewModelScope, SharingStarted.Lazily, UiState.Loading)
+
+    private fun buildScreenState(
+        content: EpisodeListContentUiModel?,
+        error: EpisodeListErrorUiModel?,
+        refreshFailed: Boolean,
+        operation: LoadingOperations?,
+    ): UiState<EpisodeListContentUiModel, EpisodeListErrorUiModel> = when {
+        operation == LoadingOperations.Retrying -> UiState.Loading
+        error != null -> UiState.Error(error)
+        content == null -> UiState.Loading
+        else -> UiState.Content(
+            content.copy(
+                isLoadingMore = operation == LoadingOperations.LoadingMore,
+                isRefreshing = operation == LoadingOperations.Refreshing,
+                refreshFailed = refreshFailed,
+            ),
+        )
     }
 
     override suspend fun clearData() = clearEpisodesUseCase()
 
-    override suspend fun refreshData() {
-        loading.value = true
+    fun loadMore() {
+        loadOperation.launch(LoadingOperations.LoadingMore, ::loadPage)
+    }
+
+    fun refresh() {
+        loadOperation.launch(LoadingOperations.Refreshing) {
+            refreshFailed.value = false
+            try {
+                refreshEpisodesUseCase()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                refreshFailed.value = true
+            }
+        }
+    }
+
+    fun dismissRefreshError() {
+        refreshFailed.value = false
+    }
+
+    private suspend fun loadPage() {
         try {
-            loadEpisodesUseCase()
-            loadError.value = null
+            loadEpisodesUseCase().collect()
+            error.compareAndSet(EpisodeListErrorUiModel.EpisodesLoadFailed, null)
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
-            loadError.value = EpisodeListErrorUiModel.EpisodesLoadFailed
-        } finally {
-            loading.value = false
+            error.update { current ->
+                if (current == EpisodeListErrorUiModel.WatchFailed) current
+                else EpisodeListErrorUiModel.EpisodesLoadFailed
+            }
         }
     }
 
     fun retryLoad() {
-        if (loadError.value != null && loading.compareAndSet(expect = false, update = true)) {
-            forceRefresh()
+        if (loadOperation.state.value != null) return
+        when (error.value) {
+            EpisodeListErrorUiModel.WatchFailed -> {
+                error.compareAndSet(EpisodeListErrorUiModel.WatchFailed, null)
+            }
+            EpisodeListErrorUiModel.EpisodesLoadFailed -> {
+                loadOperation.launch(LoadingOperations.Retrying, ::loadPage)
+            }
+            null -> Unit
         }
     }
 
@@ -67,6 +135,7 @@ class EpisodeListViewModel(
         name = episode.name,
         airDate = episode.airDate?.format(DISPLAY_DATE_FORMAT),
         code = episode.code,
+        characterIds = episode.characterIds,
     )
 
     private companion object {

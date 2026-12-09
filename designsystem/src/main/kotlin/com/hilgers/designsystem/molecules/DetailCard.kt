@@ -2,14 +2,18 @@ package com.hilgers.designsystem.molecules
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.semantics.semantics
 import com.hilgers.designsystem.ComponentPreview
 import com.hilgers.designsystem.Preview
@@ -27,6 +31,7 @@ data class DetailCardUiModel(
     val subtitle: String,
     val footerLabel: String,
     val asyncImageUiModel: CoilImageUiModel? = null,
+    val trailingIcon: Painter? = null,
 )
 
 @Composable
@@ -44,23 +49,38 @@ fun DetailCard(uiModel: DetailCardUiModel, modifier: Modifier = Modifier) {
                     modifier = modifier.matchParentSize()
                 )
             }
-            Column(
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(Spacing.medium)
+                    .padding(Spacing.medium),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                BoldText(uiModel = BoldTextUiModel(text = uiModel.title))
-                Subtext(
-                    uiModel = SubtextUiModel(text = uiModel.subtitle),
-                    modifier = Modifier.padding(top = Spacing.extraSmall),
-                )
-                LabelText(
-                    text = uiModel.footerLabel,
-                    modifier = Modifier
-                        .align(Alignment.End)
-                        .padding(top = Spacing.small),
-
+                Column(modifier = Modifier.weight(1f)) {
+                    BoldText(uiModel = BoldTextUiModel(text = uiModel.title))
+                    Subtext(
+                        uiModel = SubtextUiModel(text = uiModel.subtitle),
+                        modifier = Modifier.padding(top = Spacing.extraSmall),
                     )
+                    Surface(
+                        modifier = Modifier.padding(top = Spacing.small),
+                        shape = MaterialTheme.shapes.small,
+                        color = MaterialTheme.colorScheme.tertiaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                    ) {
+                        LabelText(
+                            text = uiModel.footerLabel,
+                            modifier = Modifier.padding(horizontal = Spacing.small, vertical = Spacing.extraSmall),
+                        )
+                    }
+                }
+                uiModel.trailingIcon?.let {
+                    Icon(
+                        painter = it,
+                        contentDescription = null,
+                        modifier = Modifier.padding(start = Spacing.small),
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
+                }
             }
         }
     }

@@ -2,3 +2,4 @@ extend schema
   @link(url: "https://specs.apollo.dev/cache/v0.4", import: ["@typePolicy"])
 
 extend type Episode @typePolicy(keyFields: "id")
+extend type Character @typePolicy(keyFields: "id")

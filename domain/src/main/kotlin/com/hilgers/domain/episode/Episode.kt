@@ -7,4 +7,5 @@ data class Episode(
     val name: String,
     val airDate: LocalDate?,
     val code: String,
+    val characterIds: List<String>,
 )

@@ -10,4 +10,5 @@ fun apolloClient(): ApolloClient =
     ApolloClient.Builder()
         .serverUrl("https://rickandmortyapi.com/graphql")
         .cache(SqlNormalizedCacheFactory("sanchez-apollo.db"))
+        .withApolloDebugLogging()
         .build()

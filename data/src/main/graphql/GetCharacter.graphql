@@ -1,0 +1,15 @@
+query GetCharacter($id: ID!) {
+    character(id: $id) {
+        id
+        image
+        name
+        species
+        status
+        episode {
+            id
+        }
+        origin {
+            name
+        }
+    }
+}

@@ -1,4 +1,4 @@
-package com.hilgers.data.episode
+package com.hilgers.data
 
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
