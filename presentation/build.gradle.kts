@@ -44,6 +44,7 @@ kotlin {
 dependencies {
     implementation(project(":domain"))
     implementation(project(":designsystem"))
+    implementation(libs.androidx.activity.compose)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.lifecycle.runtime.compose)
